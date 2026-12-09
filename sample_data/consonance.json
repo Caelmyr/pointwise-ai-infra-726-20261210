@@ -1,0 +1,142 @@
+[
+  {
+    "event": "case-000000/pair",
+    "pair": "case-000000",
+    "kind": "pair",
+    "prompt": "请核对候选 0 🌗",
+    "left": "给出引用\n与原句",
+    "right": "改写\"旧的解释\""
+  },
+  {
+    "event": "case-000000/ada",
+    "pair": "case-000000",
+    "kind": "vote",
+    "judge": "ada",
+    "rev": 1,
+    "choice": "right",
+    "note": "理由 0: 依据可复核"
+  },
+  {
+    "event": "case-000000/ben",
+    "pair": "case-000000",
+    "kind": "vote",
+    "judge": "ben",
+    "rev": 1,
+    "choice": "right",
+    "note": "理由 0: 依据可复核"
+  },
+  {
+    "event": "case-000000/seal",
+    "pair": "case-000000",
+    "kind": "seal",
+    "revisions": {
+      "ada": 1,
+      "ben": 1
+    }
+  },
+  {
+    "event": "case-000001/pair",
+    "pair": "case-000001",
+    "kind": "pair",
+    "prompt": "请核对候选 1 🌗",
+    "left": "给出引用\n与原句",
+    "right": "改写\"旧的解释\""
+  },
+  {
+    "event": "case-000001/ada",
+    "pair": "case-000001",
+    "kind": "vote",
+    "judge": "ada",
+    "rev": 1,
+    "choice": "left",
+    "note": "理由 1: 依据可复核"
+  },
+  {
+    "event": "case-000001/ben",
+    "pair": "case-000001",
+    "kind": "vote",
+    "judge": "ben",
+    "rev": 1,
+    "choice": "left",
+    "note": "理由 1: 依据可复核"
+  },
+  {
+    "event": "case-000001/seal",
+    "pair": "case-000001",
+    "kind": "seal",
+    "revisions": {
+      "ada": 1,
+      "ben": 1
+    }
+  },
+  {
+    "event": "case-000002/pair",
+    "pair": "case-000002",
+    "kind": "pair",
+    "prompt": "请核对候选 2 🌗",
+    "left": "给出引用\n与原句",
+    "right": "改写\"旧的解释\""
+  },
+  {
+    "event": "case-000002/ada",
+    "pair": "case-000002",
+    "kind": "vote",
+    "judge": "ada",
+    "rev": 1,
+    "choice": "left",
+    "note": "理由 2: 依据可复核"
+  },
+  {
+    "event": "case-000002/ben",
+    "pair": "case-000002",
+    "kind": "vote",
+    "judge": "ben",
+    "rev": 1,
+    "choice": "left",
+    "note": "理由 2: 依据可复核"
+  },
+  {
+    "event": "case-000002/seal",
+    "pair": "case-000002",
+    "kind": "seal",
+    "revisions": {
+      "ada": 1,
+      "ben": 1
+    }
+  },
+  {
+    "event": "case-000003/pair",
+    "pair": "case-000003",
+    "kind": "pair",
+    "prompt": "请核对候选 3 🌗",
+    "left": "给出引用\n与原句",
+    "right": "改写\"旧的解释\""
+  },
+  {
+    "event": "case-000003/ada",
+    "pair": "case-000003",
+    "kind": "vote",
+    "judge": "ada",
+    "rev": 1,
+    "choice": "right",
+    "note": "理由 3: 依据可复核"
+  },
+  {
+    "event": "case-000003/ben",
+    "pair": "case-000003",
+    "kind": "vote",
+    "judge": "ben",
+    "rev": 1,
+    "choice": "right",
+    "note": "理由 3: 依据可复核"
+  },
+  {
+    "event": "case-000003/seal",
+    "pair": "case-000003",
+    "kind": "seal",
+    "revisions": {
+      "ada": 1,
+      "ben": 1
+    }
+  }
+]

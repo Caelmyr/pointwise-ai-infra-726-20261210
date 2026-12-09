@@ -1,0 +1,9 @@
+services:
+  app:
+    build: .
+    ports:
+      - "18324:8080"
+    volumes:
+      - streams:/data
+volumes:
+  streams:
