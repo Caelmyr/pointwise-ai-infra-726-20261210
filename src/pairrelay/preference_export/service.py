@@ -101,10 +101,43 @@ def batch_chapters(bundle, maximum):
     return chapters
 
 
+def batch_gate(bundle):
+    """All-or-nothing gate: every pair visible in the evidence window must be training-ready."""
+    exported = {row.pair: row for row in bundle.rows}
+    blocked = []
+    for verdict in bundle.verdicts:
+        record = exported.get(verdict.pair)
+        if record is None or not record.confirmed or not verdict.stable_evidence:
+            blocked.append({'pair': verdict.pair, 'reasons': list(verdict.reasons),
+                            'stage': 'awaiting-review' if record is None else 'provisional'})
+    ready = sorted(row.pair for row in bundle.rows if row.confirmed)
+    return {'bundle': bundle.identity, 'offset': bundle.offset, 'mode': bundle.policy.get('mode'),
+            'open': not blocked, 'ready_pairs': ready, 'ready_count': len(ready),
+            'blocking': blocked, 'blocking_count': len(blocked),
+            'window_pairs': len(bundle.verdicts)}
+
+
 def strict_training(bundle):
     if any(row.eligible and not accepts_training(row) for row in bundle.verdicts):
         return False
     return all(item.confirmed for item in bundle.rows)
+
+
+def readback(bundle):
+    """Tie each pair's evidence, adjudication and actual exported record into one audit view."""
+    exported = {row.pair: row for row in bundle.rows}
+    rows = []
+    for verdict in bundle.verdicts:
+        record = exported.get(verdict.pair)
+        rows.append({'pair': verdict.pair, 'outcome': verdict.outcome, 'winner': verdict.winner,
+                     'stable_evidence': verdict.stable_evidence, 'reasons': list(verdict.reasons),
+                     'revisions': verdict.revisions,
+                     'preference_identity': record.identity if record is not None else None,
+                     'selection': record.selection if record is not None else None,
+                     'downstream': record.serial() if record is not None else None})
+    return {'bundle': bundle.identity, 'stream': bundle.stream, 'offset': bundle.offset,
+            'evidence': bundle.evidence, 'content': bundle.content, 'policy': bundle.policy,
+            'rows': rows}
 
 
 def response_histogram(bundle):

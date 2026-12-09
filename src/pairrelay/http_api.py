@@ -5,7 +5,8 @@ from .application import PairRelay
 from .judgment_wire.contracts import stable
 
 OPERATIONS = {'open': 'open', 'feed': 'feed', 'status': 'status', 'inspect': 'inspect', 'bundle': 'bundle',
-              'publish': 'publish', 'consume': 'consume', 'compare': 'compare', 'review': 'review', 'inventory': 'inventory', 'receipt': 'receipt', 'selected-pair': 'selected_pair'}
+              'publish': 'publish', 'consume': 'consume', 'compare': 'compare', 'review': 'review',
+              'inventory': 'inventory', 'receipt': 'receipt', 'selected-pair': 'selected_pair', 'gate': 'gate'}
 
 
 def dispatch(app, method, address, payload):
@@ -18,6 +19,9 @@ def dispatch(app, method, address, payload):
             return 200, app.releases.history(parameters['channel'][0])
         if method == 'GET' and uri.path == '/api/sources':
             return 200, app.releases.sources(parameters['stream'][0])
+        if method == 'GET' and uri.path == '/api/readback':
+            selected = int(parameters['version'][0]) if 'version' in parameters else None
+            return 200, app.readback(parameters['channel'][0], selected)
         if method == 'GET' and uri.path == '/api/preference':
             selected = int(parameters['version'][0]) if 'version' in parameters else None
             return 200, app.consume(parameters['channel'][0], selected)

@@ -1,8 +1,8 @@
 import json
 from ..judgment_wire.contracts import checksum, identifier, stable
 from ..preference_export.contracts import Bundle
-from ..preference_export.service import dataset, difference, review, verify, reconcile_export, stage_receipts, export_manifest, batch_chapters, find_preference
-from .contracts import Release
+from ..preference_export.service import dataset, difference, review, verify, reconcile_export, stage_receipts, export_manifest, batch_chapters, find_preference, batch_gate, readback
+from .contracts import Release, SCOPES
 
 
 class Releases:
@@ -34,7 +34,16 @@ class Releases:
     def active(self, channel):
         return self.db.execute('SELECT coalesce(max(version),0) FROM preference_releases WHERE channel=?', (identifier(channel),)).fetchone()[0]
 
-    def publish(self, channel, expected, bundle, use='training'):
+    def gate(self, bundle):
+        candidate = self.bundle(bundle)
+        report = batch_gate(candidate)
+        if candidate.policy.get('mode') != 'sealed':
+            report['rejected_reason'] = 'batch-gate-requires-sealed-mode'
+        return report
+
+    def publish(self, channel, expected, bundle, use='training', scope='sample'):
+        if scope not in SCOPES:
+            raise ValueError('release scope must be sample or batch')
         candidate = self.bundle(bundle)
         stream_offsets = self.sessions.events(candidate.stream, candidate.offset)
         evidence = checksum([[position, event.serial()] for position, event in stream_offsets])
@@ -44,15 +53,35 @@ class Releases:
             version = self.active(channel)
             if type(expected) is not int or expected != version:
                 raise ValueError(f'stale channel version {version}')
-            proposed = Release.create(channel, version + 1, candidate, use)
+            proposed = Release.create(channel, version + 1, candidate, use, scope)
             if version:
                 old = self.pin(channel, version)
-                if old.bundle == bundle and old.use == use:
+                if old.bundle == bundle and old.use == use and old.scope == scope:
                     return old
                 if old.use != use:
                     raise ValueError('channel use cannot change')
+                if old.scope != scope:
+                    raise ValueError('channel release scope cannot change')
+            if scope == 'batch':
+                if use != 'training':
+                    raise ValueError('batch scope is reserved for the stable training set')
+                if candidate.policy.get('mode') != 'sealed':
+                    raise ValueError('batch training release requires a sealed bundle')
+                blocked = batch_gate(candidate)
+                if not blocked['open']:
+                    raise ValueError('batch gate blocked: ' + ', '.join(row['pair'] for row in blocked['blocking']))
             db.execute('INSERT INTO preference_releases VALUES(?,?,?,?)', (channel, proposed.version, proposed.identity, stable(proposed.serial())))
         return proposed
+
+    def readback(self, channel, version=None):
+        current = self.pin(channel, version)
+        candidate = self.bundle(current.bundle)
+        report = readback(candidate)
+        report['release'] = current.serial()
+        report['release_identity'] = current.identity
+        report['evidence_intact'] = (current.bundle_content == candidate.content
+                                     and current.seal == checksum(candidate.policy))
+        return report
 
     def pin(self, channel, version=None):
         at = self.active(channel) if version is None else version

@@ -61,15 +61,23 @@ class PairRelay:
                 'judge_activity': judge_activity(row for _, row in events), 'event_bounds': event_bounds(events),
                 'event_conflicts': event_variants(row for _, row in events), 'audit': self.sessions.reconcile(stream)}
 
-    def bundle(self, stream, rule=None, until=None):
+    def bundle(self, stream, rule=None, until=None, mode='immediate'):
+        if mode not in ('immediate', 'sealed'):
+            raise ValueError('unknown evaluation mode')
         current = self.sessions.read(stream)
         stop = current.cursor.offset if until is None else until
         events = self.sessions.events(stream, stop)
-        return self.releases.store(prepare(stream, stop, events, Rule.parse(**(rule or {}))))
+        return self.releases.store(prepare(stream, stop, events, Rule.parse(**(rule or {})), mode))
 
-    def publish(self, channel, expected, bundle, use='training'):
-        result = self.releases.publish(channel, expected, bundle, use)
+    def publish(self, channel, expected, bundle, use='training', scope='sample'):
+        result = self.releases.publish(channel, expected, bundle, use, scope)
         return self.releases.consume(channel, result.version)
+
+    def gate(self, bundle):
+        return self.releases.gate(bundle)
+
+    def readback(self, channel, version=None):
+        return self.releases.readback(channel, version)
 
     def consume(self, channel, version=None, pairs=None):
         return self.releases.consume(channel, version, pairs)
